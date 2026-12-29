@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Quem aparece nas fotos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0D1117);--ink:light-dark(#0E0F12,#F4F5F7);--sub:light-dark(#525862,#B4BAC4);--linha:light-dark(#CBD5E1,#38404C);--campo:light-dark(#F4F5F7,#1A202A);--azul:light-dark(#2456A3,#8DB4F2);--noazul:light-dark(#fff,#0D1117)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+main,.topo{max-width:1200px;margin:auto;padding:16px}
+h1,h2{font:600 28px/1.1 Outfit,Inter,sans-serif;margin:0 0 8px}h2{font-size:22px}
+p{margin:0 0 12px;max-width:65ch}.sub{color:var(--sub)}
+button,select,input,.bt{font:inherit;color:inherit;min-height:44px;border:1px solid var(--linha);border-radius:10px;background:var(--bg);padding:8px 14px}
+button,.bt{cursor:pointer}select,input{width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.p{background:var(--azul);color:var(--noazul);border-color:var(--azul);font-weight:600}
+.bt{display:inline-flex;align-items:center;text-decoration:none}
+[hidden]{display:none!important}button:disabled{opacity:.45;cursor:default}
+label{display:block;font-weight:600;margin:0 0 4px}
+.barra{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--linha)}
+.barra>div{max-width:1200px;margin:auto;padding:10px 16px}
+.nomes,.linha{display:flex;flex-wrap:wrap;gap:8px}.nomes [aria-pressed=true]{background:var(--azul);color:var(--noazul);border-color:var(--azul);font-weight:600}
+.nomes select{width:auto;max-width:170px;flex:0 1 170px}
+.linha{margin:12px 0}
+#outro{display:flex;gap:8px;margin-top:8px}#outro[hidden]{display:none}
+#fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,30%),1fr));gap:8px}
+.f{position:relative;aspect-ratio:3/4;border-radius:8px;overflow:hidden;background:var(--campo)}
+.f>button:first-child{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;border-radius:8px;background:none}
+.im{display:block;width:100%;height:100%;background-size:500% 500%}
+.f b{position:absolute;left:0;right:0;bottom:0;background:#0E0F12e6;color:#fff;font-size:14px;line-height:1.25;padding:5px 6px;text-align:left;font-weight:600;overflow-wrap:anywhere;pointer-events:none}
+.f b:empty{display:none}.f i{position:absolute;left:0;top:0;font-style:normal;font-size:13px;background:#0E0F12d9;color:#fff;padding:1px 6px;border-radius:0 0 6px;max-width:calc(100% - 44px);pointer-events:none}
+.f.ok::after{content:"";position:absolute;inset:0;border:4px solid var(--azul);border-radius:8px;pointer-events:none}
+.z{position:absolute;right:0;top:0;width:44px;padding:0;border:0;background:none;display:grid;place-items:center}
+.z svg{width:30px;height:30px;padding:6px;border-radius:50%;background:#0E0F12d9;color:#fff}
+.pe{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--linha);z-index:6}
+.pe>div{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:16px;width:min(720px,94vw);max-height:92dvh}
+dialog::backdrop{background:#000b}#zoom .im{height:auto;width:min(100%,54dvh);aspect-ratio:3/4;margin:0 auto 12px}#zoom{width:min(560px,94vw)}
+textarea{width:100%;height:190px;font:14px/1.5 Inter,sans-serif;color:inherit;background:var(--campo);border:1px solid var(--linha);border-radius:10px;padding:10px;margin-bottom:12px}
+</style></head><body>
+<div class="topo"><h1>Quem aparece nas fotos</h1>
+<p>Escolha um nome e toque nas fotos em que a pessoa aparece. No fim, toque em Enviar. Só marque quem você conhece com certeza.</p>
+<label for="pasta">Pasta</label><select id="pasta"></select></div>
+<div class="barra"><div><div class="nomes" id="nomes" role="group" aria-label="Nome para marcar"></div>
+<form id="outro" hidden><input id="novo" aria-label="Escreva o nome" placeholder="Nome e sobrenome" autocomplete="off" maxlength="60"><button class="p">Usar</button></form></div></div>
+<main><h2 id="titulo"></h2><p class="sub" id="dica"></p>
+<div class="linha"><button id="todas"></button><button id="resto"></button><button id="volta">Desfazer</button></div>
+<div id="fotos"></div></main>
+<div class="pe"><div><span id="conta" aria-live="polite"></span><span class="linha" style="margin:0;flex-wrap:nowrap"><button id="prox">Próxima pasta</button><button class="p" id="fim">Enviar</button></span></div></div>
+<dialog id="zoom" aria-label="Foto ampliada"><div class="im" role="img"></div><button id="fz">Fechar</button></dialog>
+<dialog id="envio" aria-labelledby="te"><h2 id="te">Enviar resposta</h2><p id="falta"></p>
+<label for="quem">Seu nome</label><input id="quem" autocomplete="name" maxlength="60" style="margin-bottom:12px">
+<label for="txt">Resposta</label><textarea id="txt" readonly></textarea>
+<div class="linha"><button class="p" id="copia">Copiar resposta</button><a class="bt" id="zap" target="_blank" rel="noopener">Abrir no WhatsApp</a><button id="fe">Voltar</button></div>
+<p class="sub">Mande para o João. Pode enviar uma parte agora e continuar depois neste mesmo aparelho.</p></dialog>
+<script>
+(async()=>{
+const aviso=x=>{document.querySelectorAll('.barra,main,.pe,.topo label,.topo select').forEach(e=>e.hidden=true);document.querySelector('.topo p').textContent=x};
+let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch=await crypto.subtle.importKey('raw',Uint8Array.from(atob(s),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])}catch{return aviso('O link está incompleto. Abra de novo pela mensagem que você recebeu, tocando no link inteiro.')}
+const abre0=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ch,b.slice(12))};
+const fl={},folha=k=>fl[k]??=abre0(`f/${k}.bin`).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete fl[k];throw e});
+try{
+const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin'))),AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+let S={r:{},novos:[],quem:'',g:0},nome='',hist=[],cel={};
+const total=D.g.reduce((a,g)=>a+g.f.length,0),r=n=>S.r[n]||[],feitas=g=>g.f.filter(([n])=>r(n).length).length;
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
+const aplica=(ns,fn)=>{const a=ns.map(n=>[n,r(n)]);ns.forEach(n=>{const v=fn(r(n));if(v.length)S.r[n]=v;else delete S.r[n]});hist.push(a);guarda();ns.forEach(pinta);placar()};
+const poe=(v,x)=>x===AL||x===NS?[x]:[...v.filter(y=>y!==AL&&y!==NS&&y!==x),x];
+const mostra=(e,n)=>{const j=(n-1)%25;e.style.backgroundImage='';e.dataset.n=n;folha(Math.ceil(n/25)).then(u=>{if(e.dataset.n==n)e.style.backgroundImage=`url(${u})`}).catch(()=>setTimeout(()=>e.isConnected&&e.dataset.n==n&&mostra(e,n),4000));e.style.backgroundPosition=`${j%5*25}% ${(j/5|0)*25}%`};
+const olho=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){mostra(x.target,x.target.n);olho.unobserve(x.target)}}),{rootMargin:'900px'});
+function pinta(n){const c=cel[n];if(!c)return;const v=r(n);c.classList.toggle('ok',!!v.length);c.querySelector('b').textContent=v.join(', ');c.firstChild.setAttribute('aria-label',`Foto ${n}. ${v.join(', ')||'Sem nome'}`)}
+function placar(){const g=D.g[S.g],f=D.g.reduce((a,x)=>a+feitas(x),0),vazias=g.f.length-feitas(g);
+ $('conta').textContent=`${f} de ${total}`;$('volta').disabled=!hist.length;
+ $('todas').hidden=!vazias||!nome||g.lab||g.s.length>2||!g.s.length;$('todas').textContent=`Marcar as ${vazias} sem resposta: ${nome}`;
+ $('resto').hidden=!g.lab||!vazias;$('resto').textContent=`As outras ${vazias}: ${AL.toLowerCase()}`;
+ [...$('pasta').options].forEach((o,i)=>o.textContent=`${D.g[i].t} (${feitas(D.g[i])} de ${D.g[i].f.length})`)}
+function nomes(){const g=D.g[S.g],base=[...g.s,...S.novos.filter(x=>!g.s.includes(x))];if(nome&&!base.includes(nome)&&nome!==AL&&nome!==NS)base.push(nome);
+ const b=x=>{const e=el('button',{type:'button',textContent:x,onclick(){nome=x;nomes();placar()}});e.setAttribute('aria-pressed',nome===x);return e};
+ const s=el('select',{id:'lista',onchange(){if(this.value==='+'){$('outro').hidden=false;$('novo').focus();return}nome=this.value;nomes();placar()}});s.setAttribute('aria-label','Outro nome');
+ s.append(el('option',{value:'',textContent:'Outro nome',selected:true,disabled:true}),el('option',{value:'+',textContent:'Escrever um nome'}),...D.nomes.filter(x=>!base.includes(x)).map(x=>el('option',{value:x,textContent:x})));
+ $('nomes').replaceChildren(...base.map(b),s,b(AL),b(NS))}
+function abre(i,rola){S.g=i;const g=D.g[i];hist=[];nome=g.s.length===1||(g.s.length&&!g.lab)?g.s[0]:'';guarda();$('pasta').value=i;$('outro').hidden=true;$('titulo').textContent=g.t;
+ $('dica').textContent=g.lab?'Aqui a maioria é aluno. Marque só as fotos com alguém da equipe e use o botão das outras no fim.':g.f[0][1]?'O nome da pasta aparece em cada foto. Ele é só uma pista: confira o rosto.':'Toque de novo na foto para tirar o nome.';
+ cel={};olho.disconnect();$('fotos').replaceChildren(...g.f.map(([n,h])=>{const im=el('span',{className:'im'});im.n=n;olho.observe(im);
+  const z=el('button',{className:'z',type:'button',onclick(){const m=$('zoom').querySelector('.im');mostra(m,n);m.setAttribute('aria-label',`Foto ${n}`);$('zoom').showModal()}});z.setAttribute('aria-label',`Ampliar foto ${n}`);
+  z.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>';
+  const c=el('div',{className:'f'},el('button',{type:'button',onclick(){if(!nome){$('nomes').scrollIntoView({block:'start'});$('nomes').querySelector('button,select').focus();return}aplica([n],v=>v.includes(nome)?v.filter(x=>x!==nome):poe(v,nome))}},im),el('i',{textContent:h?`${n} · ${h}`:n}),el('b'),z);
+  cel[n]=c;return c}));g.f.forEach(([n])=>pinta(n));nomes();placar();$('prox').disabled=i===D.g.length-1;if(rola)scrollTo(0,0)}
+const faixas=a=>{const o=[];a.sort((x,y)=>x-y).forEach(n=>{const u=o.at(-1);u&&n===u[1]+1?u[1]=n:o.push([n,n])});return o.map(([a,b])=>a===b?a:`${a}-${b}`).join(', ')};
+function resposta(){const m={};for(const n in S.r)S.r[n].forEach(x=>(m[x]??=[]).push(+n));const f=Object.keys(S.r).length;
+ $('falta').textContent=f?(f<total?`Faltam ${total-f} fotos. Você pode mandar assim mesmo.`:'Todas as fotos têm resposta.'):'Nenhuma foto marcada ainda.';
+ const t=`Fotos PDR, leva 1\nQuem conferiu: ${S.quem.trim()||'(escreva seu nome)'}\nRespondidas: ${f} de ${total}\n\n`+Object.keys(m).sort((a,b)=>(a===AL||a===NS)-(b===AL||b===NS)||a.localeCompare(b)).map(x=>`${x}: ${faixas(m[x])}`).join('\n');
+ $('txt').value=t;$('zap').href='https://wa.me/?text='+encodeURIComponent(t);const ok=f&&S.quem.trim();$('copia').disabled=!ok;$('zap').hidden=!ok;$('zap').style.display=ok?'':'none'}
+$('pasta').append(...D.g.map((g,i)=>el('option',{value:i})));$('pasta').onchange=e=>abre(+e.target.value);
+$('todas').onclick=()=>aplica(D.g[S.g].f.map(x=>x[0]).filter(n=>!r(n).length),v=>poe(v,nome));
+$('resto').onclick=()=>aplica(D.g[S.g].f.map(x=>x[0]).filter(n=>!r(n).length),()=>[AL]);
+$('volta').onclick=()=>{const a=hist.pop();a?.forEach(([n,v])=>{if(v.length)S.r[n]=v;else delete S.r[n];pinta(n)});guarda();placar()};
+$('outro').onsubmit=e=>{e.preventDefault();const x=$('novo').value.replace(/[:\n]/g,' ').trim();if(!x)return;const igual=[...D.nomes,...S.novos].find(y=>y.toLowerCase()===x.toLowerCase());nome=igual||x;if(!igual)S.novos.push(x);$('novo').value='';$('outro').hidden=true;guarda();nomes();placar()};
+$('prox').onclick=()=>abre(S.g+1,true);$('fim').onclick=()=>{$('quem').value=S.quem;resposta();$('envio').showModal()};
+$('quem').oninput=e=>{S.quem=e.target.value;guarda();resposta()};$('fz').onclick=()=>$('zoom').close();$('fe').onclick=()=>$('envio').close();
+$('copia').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('txt').value)}catch{$('txt').select();ok=document.execCommand('copy')}$('copia').textContent=ok?'Copiado':'Selecione o texto e copie';setTimeout(()=>$('copia').textContent='Copiar resposta',2500)};
+const inicia=d=>{let g=d?.r?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(K))}catch{}if(g?.r)S={...S,...g};abre(Math.min(S.g|0,D.g.length-1))};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(inicia):inicia(h?.data);
+}catch(e){console.error(e);aviso('Não consegui abrir as fotos. Confira a internet e abra o link de novo.')}
+})();
+</script></body></html>
