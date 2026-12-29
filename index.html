@@ -36,41 +36,35 @@ label{display:block;font-weight:600;margin:0 0 4px}
 .pe>div{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
 dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:16px;width:min(720px,94vw);max-height:92dvh}
 dialog::backdrop{background:#000b}#zoom .im{height:auto;width:min(100%,54dvh);aspect-ratio:3/4;margin:0 auto 12px}#zoom{width:min(560px,94vw)}
-textarea{width:100%;height:190px;font:14px/1.5 Inter,sans-serif;color:inherit;background:var(--campo);border:1px solid var(--linha);border-radius:10px;padding:10px;margin-bottom:12px}
 </style></head><body>
 <div class="topo"><h1>Quem aparece nas fotos</h1>
-<p>Escolha um nome e toque nas fotos em que a pessoa aparece. No fim, toque em Enviar. Só marque quem você conhece com certeza.</p>
-<label for="pasta">Pasta</label><select id="pasta"></select></div>
+<p>Escolha um nome e toque nas fotos em que a pessoa aparece. Fica salvo sozinho. Só marque quem você conhece com certeza.</p>
+<label for="quem">Seu nome</label><input id="quem" autocomplete="name" maxlength="60" style="margin-bottom:12px"><label for="pasta">Pasta</label><select id="pasta"></select></div>
 <div class="barra"><div><div class="nomes" id="nomes" role="group" aria-label="Nome para marcar"></div>
 <form id="outro" hidden><input id="novo" aria-label="Escreva o nome" placeholder="Nome e sobrenome" autocomplete="off" maxlength="60"><button class="p">Usar</button></form></div></div>
 <main><h2 id="titulo"></h2><p class="sub" id="dica"></p>
 <div class="linha"><button id="todas"></button><button id="resto"></button><button id="volta">Desfazer</button></div>
 <div id="fotos"></div></main>
-<div class="pe"><div><span id="conta" aria-live="polite"></span><span class="linha" style="margin:0;flex-wrap:nowrap"><button id="prox">Próxima pasta</button><button class="p" id="fim">Enviar</button></span></div></div>
+<div class="pe"><div><span><span id="conta"></span><br><span class="sub" id="salvo" role="status"></span></span><span class="linha" style="margin:0;flex-wrap:nowrap"><button class="p" id="prox">Próxima pasta</button></span></div></div>
 <dialog id="zoom" aria-label="Foto ampliada"><div class="im" role="img"></div><button id="fz">Fechar</button></dialog>
-<dialog id="envio" aria-labelledby="te"><h2 id="te">Enviar resposta</h2><p id="falta"></p>
-<label for="quem">Seu nome</label><input id="quem" autocomplete="name" maxlength="60" style="margin-bottom:12px">
-<label for="txt">Resposta</label><textarea id="txt" readonly></textarea>
-<div class="linha"><button class="p" id="copia">Copiar resposta</button><a class="bt" id="zap" target="_blank" rel="noopener">Abrir no WhatsApp</a><button id="fe">Voltar</button></div>
-<p class="sub">Mande para o João. Pode enviar uma parte agora e continuar depois neste mesmo aparelho.</p></dialog>
 <script>
 (async()=>{
 const aviso=x=>{document.querySelectorAll('.barra,main,.pe,.topo label,.topo select').forEach(e=>e.hidden=true);document.querySelector('.topo p').textContent=x};
-let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch=await crypto.subtle.importKey('raw',Uint8Array.from(atob(s),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt'])}catch{return aviso('O link está incompleto. Abra de novo pela mensagem que você recebeu, tocando no link inteiro.')}
+let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch=await crypto.subtle.importKey('raw',Uint8Array.from(atob(s),c=>c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt'])}catch{return aviso('O link está incompleto. Abra de novo pela mensagem que você recebeu, tocando no link inteiro.')}
 const abre0=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ch,b.slice(12))};
 const fl={},folha=k=>fl[k]??=abre0(`f/${k}.bin`).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete fl[k];throw e});
 try{
-const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin'))),AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 let S={r:{},novos:[],quem:'',g:0},nome='',hist=[],cel={};
 const total=D.g.reduce((a,g)=>a+g.f.length,0),r=n=>S.r[n]||[],feitas=g=>g.f.filter(([n])=>r(n).length).length;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
-const aplica=(ns,fn)=>{const a=ns.map(n=>[n,r(n)]);ns.forEach(n=>{const v=fn(r(n));if(v.length)S.r[n]=v;else delete S.r[n]});hist.push(a);guarda();ns.forEach(pinta);placar()};
+const aplica=(ns,fn)=>{const a=ns.map(n=>[n,r(n)]);ns.forEach(n=>{const v=fn(r(n));if(v.length)S.r[n]=v;else delete S.r[n]});hist.push(a);agenda();ns.forEach(pinta);placar()};
 const poe=(v,x)=>x===AL||x===NS?[x]:[...v.filter(y=>y!==AL&&y!==NS&&y!==x),x];
 const mostra=(e,n)=>{const j=(n-1)%25;e.style.backgroundImage='';e.dataset.n=n;folha(Math.ceil(n/25)).then(u=>{if(e.dataset.n==n)e.style.backgroundImage=`url(${u})`}).catch(()=>setTimeout(()=>e.isConnected&&e.dataset.n==n&&mostra(e,n),4000));e.style.backgroundPosition=`${j%5*25}% ${(j/5|0)*25}%`};
 const olho=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){mostra(x.target,x.target.n);olho.unobserve(x.target)}}),{rootMargin:'900px'});
 function pinta(n){const c=cel[n];if(!c)return;const v=r(n);c.classList.toggle('ok',!!v.length);c.querySelector('b').textContent=v.join(', ');c.firstChild.setAttribute('aria-label',`Foto ${n}. ${v.join(', ')||'Sem nome'}`)}
 function placar(){const g=D.g[S.g],f=D.g.reduce((a,x)=>a+feitas(x),0),vazias=g.f.length-feitas(g);
- $('conta').textContent=`${f} de ${total}`;$('volta').disabled=!hist.length;
+ $('conta').textContent=f===total?'Todas prontas':`${f} de ${total}`;$('volta').disabled=!hist.length;
  $('todas').hidden=!vazias||!nome||g.lab||g.s.length>2||!g.s.length;$('todas').textContent=`Marcar as ${vazias} sem resposta: ${nome}`;
  $('resto').hidden=!g.lab||!vazias;$('resto').textContent=`As outras ${vazias}: ${AL.toLowerCase()}`;
  [...$('pasta').options].forEach((o,i)=>o.textContent=`${D.g[i].t} (${feitas(D.g[i])} de ${D.g[i].f.length})`)}
@@ -86,20 +80,20 @@ function abre(i,rola){S.g=i;const g=D.g[i];hist=[];nome=g.s.length===1||(g.s.len
   z.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>';
   const c=el('div',{className:'f'},el('button',{type:'button',onclick(){if(!nome){$('nomes').scrollIntoView({block:'start'});$('nomes').querySelector('button,select').focus();return}aplica([n],v=>v.includes(nome)?v.filter(x=>x!==nome):poe(v,nome))}},im),el('i',{textContent:h?`${n} · ${h}`:n}),el('b'),z);
   cel[n]=c;return c}));g.f.forEach(([n])=>pinta(n));nomes();placar();$('prox').disabled=i===D.g.length-1;if(rola)scrollTo(0,0)}
-const faixas=a=>{const o=[];a.sort((x,y)=>x-y).forEach(n=>{const u=o.at(-1);u&&n===u[1]+1?u[1]=n:o.push([n,n])});return o.map(([a,b])=>a===b?a:`${a}-${b}`).join(', ')};
-function resposta(){const m={};for(const n in S.r)S.r[n].forEach(x=>(m[x]??=[]).push(+n));const f=Object.keys(S.r).length;
- $('falta').textContent=f?(f<total?`Faltam ${total-f} fotos. Você pode mandar assim mesmo.`:'Todas as fotos têm resposta.'):'Nenhuma foto marcada ainda.';
- const t=`Fotos PDR, leva 1\nQuem conferiu: ${S.quem.trim()||'(escreva seu nome)'}\nRespondidas: ${f} de ${total}\n\n`+Object.keys(m).sort((a,b)=>(a===AL||a===NS)-(b===AL||b===NS)||a.localeCompare(b)).map(x=>`${x}: ${faixas(m[x])}`).join('\n');
- $('txt').value=t;$('zap').href='https://wa.me/?text='+encodeURIComponent(t);const ok=f&&S.quem.trim();$('copia').disabled=!ok;$('zap').hidden=!ok;$('zap').style.display=ok?'':'none'}
+let espera,indo=false;
+const corpo=()=>JSON.stringify({quem:S.quem.trim(),r:S.r}),diz=x=>$('salvo').textContent=x;
+async function envia(){clearTimeout(espera);if(indo){espera=setTimeout(envia,1500);return}const c=corpo();if(c===S.env)return diz('Salvo');
+ indo=true;try{await self.mandaResposta(S.id,c);S.env=c;guarda();diz(corpo()===c?'Salvo':'Salvando')}catch{diz('Sem internet, tentando de novo');espera=setTimeout(envia,10000)}finally{indo=false}}
+const agenda=()=>{guarda();diz('Salvando');clearTimeout(espera);espera=setTimeout(envia,1500)};
 $('pasta').append(...D.g.map((g,i)=>el('option',{value:i})));$('pasta').onchange=e=>abre(+e.target.value);
 $('todas').onclick=()=>aplica(D.g[S.g].f.map(x=>x[0]).filter(n=>!r(n).length),v=>poe(v,nome));
 $('resto').onclick=()=>aplica(D.g[S.g].f.map(x=>x[0]).filter(n=>!r(n).length),()=>[AL]);
-$('volta').onclick=()=>{const a=hist.pop();a?.forEach(([n,v])=>{if(v.length)S.r[n]=v;else delete S.r[n];pinta(n)});guarda();placar()};
+$('volta').onclick=()=>{const a=hist.pop();a?.forEach(([n,v])=>{if(v.length)S.r[n]=v;else delete S.r[n];pinta(n)});agenda();placar()};
 $('outro').onsubmit=e=>{e.preventDefault();const x=$('novo').value.replace(/[:\n]/g,' ').trim();if(!x)return;const igual=[...D.nomes,...S.novos].find(y=>y.toLowerCase()===x.toLowerCase());nome=igual||x;if(!igual)S.novos.push(x);$('novo').value='';$('outro').hidden=true;guarda();nomes();placar()};
-$('prox').onclick=()=>abre(S.g+1,true);$('fim').onclick=()=>{$('quem').value=S.quem;resposta();$('envio').showModal()};
-$('quem').oninput=e=>{S.quem=e.target.value;guarda();resposta()};$('fz').onclick=()=>$('zoom').close();$('fe').onclick=()=>$('envio').close();
-$('copia').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('txt').value)}catch{$('txt').select();ok=document.execCommand('copy')}$('copia').textContent=ok?'Copiado':'Selecione o texto e copie';setTimeout(()=>$('copia').textContent='Copiar resposta',2500)};
-const inicia=d=>{let g=d?.r?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(K))}catch{}if(g?.r)S={...S,...g};abre(Math.min(S.g|0,D.g.length-1))};
+$('prox').onclick=()=>abre(S.g+1,true);
+$('quem').oninput=e=>{S.quem=e.target.value;agenda()};$('fz').onclick=()=>$('zoom').close();
+addEventListener('visibilitychange',()=>{if(document.hidden&&corpo()!==S.env&&Object.keys(S.r).length)envia()});addEventListener('online',()=>{if(corpo()!==S.env)envia()});
+const inicia=d=>{let g=d?.r?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(K))}catch{}if(g?.r)S={...S,...g};S.id??=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');$('quem').value=S.quem;if(Object.keys(S.r).length)envia();abre(Math.min(S.g|0,D.g.length-1))};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(inicia):inicia(h?.data);
 }catch(e){console.error(e);aviso('Não consegui abrir as fotos. Confira a internet e abra o link de novo.')}
 })();
