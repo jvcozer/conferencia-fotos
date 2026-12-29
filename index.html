@@ -54,7 +54,7 @@ let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch
 const abre0=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ch,b.slice(12))};
 const fl={},folha=k=>fl[k]??=abre0(`f/${k}.bin`).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete fl[k];throw e});
 try{
-const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin?v=fb9bd2a4')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin?v=32017dc6')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 let S={r:{},novos:[],quem:'',g:0},nome='',hist=[],cel={};
 const total=D.g.reduce((a,g)=>a+g.f.length,0),r=n=>S.r[n]||[],feitas=g=>g.f.filter(([n])=>r(n).length).length;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
@@ -73,7 +73,7 @@ function nomes(){const g=D.g[S.g],base=[...g.s,...(g.s.length===2&&!g.lab?[J]:[]
  const s=el('select',{id:'lista',onchange(){if(this.value==='+'){$('outro').hidden=false;$('novo').focus();return}nome=this.value;nomes();placar()}});s.setAttribute('aria-label','Outro nome');
  s.append(el('option',{value:'',textContent:'Outro nome',selected:true,disabled:true}),el('option',{value:'+',textContent:'Escrever um nome'}),...D.nomes.filter(x=>!base.includes(x)).map(x=>el('option',{value:x,textContent:x})));
  $('nomes').replaceChildren(...base.map(b),s,b(AL),b(NS))}
-function abre(i,rola){S.g=i;const g=D.g[i];hist=[];nome=g.s.length===1||(g.s.length&&!g.lab)?g.s[0]:'';guarda();$('pasta').value=i;$('outro').hidden=true;$('titulo').textContent=g.t;
+function abre(i,rola){S.g=i;const g=D.g[i];hist=[];nome=g.s.length===1||(g.s.length===2&&!g.lab)?g.s[0]:'';guarda();$('pasta').value=i;$('outro').hidden=true;$('titulo').textContent=g.t;
  $('dica').textContent=g.lab?'Aqui a maioria é aluno. Marque só as fotos com alguém da equipe e use o botão das outras no fim.':g.f[0][1]?'O nome da pasta aparece em cada foto. Ele é só uma pista: confira o rosto.':'Toque de novo na foto para tirar o nome.';
  cel={};olho.disconnect();$('fotos').replaceChildren(...g.f.map(([n,h])=>{const im=el('span',{className:'im'});im.n=n;olho.observe(im);
   const z=el('button',{className:'z',type:'button',onclick(){const m=$('zoom').querySelector('.im');mostra(m,n);m.setAttribute('aria-label',`Foto ${n}`);$('zoom').showModal()}});z.setAttribute('aria-label',`Ampliar foto ${n}`);
@@ -94,7 +94,7 @@ $('outro').onsubmit=e=>{e.preventDefault();const x=$('novo').value.replace(/[:\n
 $('prox').onclick=()=>abre(S.g+1,true);
 $('quem').oninput=e=>{S.quem=e.target.value;agenda()};$('fz').onclick=()=>$('zoom').close();
 addEventListener('visibilitychange',()=>{if(document.hidden&&corpo()!==S.env&&Object.keys(S.r).length)envia()});addEventListener('online',()=>{if(corpo()!==S.env)envia()});
-const inicia=d=>{let g=d?.r?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(K))}catch{}if(g?.r)S={...S,...g};S.id??=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');$('quem').value=S.quem;if(!S.pre){S.meus=Object.fromEntries(Object.keys(S.r).map(n=>[n,1]));S.r={...D.pre,...S.r};S.pre=1;guarda()}for(const n in S.r)S.r[n]=S.r[n].map(x=>x==='Paula'?'Paula Brito':x);envia();abre(Math.min(S.g|0,D.g.length-1))};
+const inicia=d=>{let g=d?.r?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(K))}catch{}if(g?.r)S={...S,...g};S.id??=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');$('quem').value=S.quem;if(!S.pre){S.meus=Object.fromEntries(Object.keys(S.r).map(n=>[n,1]));S.r={...D.pre,...S.r};S.pre=1;guarda()}S.meus??={};for(const n in D.pre)if(!S.r[n]&&!S.meus[n])S.r[n]=D.pre[n];for(const n in S.r)S.r[n]=S.r[n].map(x=>x==='Paula'?'Paula Brito':x);envia();abre(Math.min(S.g|0,D.g.length-1))};
 const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(inicia):inicia(h?.data);
 }catch(e){console.error(e);aviso('Não consegui abrir as fotos. Confira a internet e abra o link de novo.')}
 })();
