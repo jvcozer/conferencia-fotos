@@ -54,7 +54,7 @@ let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch
 const abre0=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ch,b.slice(12))};
 const fl={},folha=k=>fl[k]??=abre0(`f/${k}.bin`).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete fl[k];throw e});
 try{
-const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin?v=bda7f36f')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin?v=e42f3ff0')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 let S={r:{},novos:[],quem:'',g:0},nome='',hist=[],cel={};
 const total=D.g.reduce((a,g)=>a+g.f.length,0),r=n=>S.r[n]||[],feitas=g=>g.f.filter(([n])=>r(n).length).length;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
@@ -63,8 +63,9 @@ const J='As duas juntas',poe=(v,x)=>x===J?[...D.g[S.g].s]:x===AL||x===NS||D.g[S.
 const mostra=(e,n)=>{const j=(n-1)%25;e.style.backgroundImage='';e.dataset.n=n;folha(Math.ceil(n/25)).then(u=>{if(e.dataset.n==n)e.style.backgroundImage=`url(${u})`}).catch(()=>setTimeout(()=>e.isConnected&&e.dataset.n==n&&mostra(e,n),4000));e.style.backgroundPosition=`${j%5*25}% ${(j/5|0)*25}%`};
 const olho=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){mostra(x.target,x.target.n);olho.unobserve(x.target)}}),{rootMargin:'900px'});
 function pinta(n){const c=cel[n];if(!c)return;const v=r(n);c.classList.toggle('ok',!!v.length);c.querySelector('b').textContent=v.join(', ');c.firstChild.setAttribute('aria-label',`Foto ${n}. ${v.join(', ')||'Sem nome'}`)}
+const falta=()=>D.g.findIndex(g=>feitas(g)<g.f.length);
 function placar(){const g=D.g[S.g],f=D.g.reduce((a,x)=>a+feitas(x),0),vazias=g.f.length-feitas(g);
- $('troca').hidden=g.s.length!==2||g.lab;$('conta').textContent=f===total?'Todas prontas':`${f} de ${total}`;$('volta').disabled=!hist.length;
+ $('troca').hidden=g.s.length!==2||g.lab;$('conta').textContent=f===total?'Todas prontas':`${f} de ${total}`;$('volta').disabled=!hist.length;const fim=S.g===D.g.length-1;$('prox').disabled=fim&&f===total;$('prox').textContent=!fim?'Próxima pasta':f===total?'Tudo pronto':`Ver as ${total-f} sem nome`;
  $('todas').hidden=!vazias||!nome||g.lab||g.s.length>2||!g.s.length;$('todas').textContent=`Marcar as ${vazias} sem resposta: ${nome}`;
  $('resto').hidden=!g.lab||!vazias;$('resto').textContent=`As outras ${vazias}: ${AL.toLowerCase()}`;
  [...$('pasta').options].forEach((o,i)=>o.textContent=`${D.g[i].t} (${feitas(D.g[i])} de ${D.g[i].f.length})`)}
@@ -79,7 +80,7 @@ function abre(i,rola){S.g=i;const g=D.g[i];hist=[];nome=g.s.length===1||(g.s.len
   const z=el('button',{className:'z',type:'button',onclick(){const m=$('zoom').querySelector('.im');mostra(m,n);m.setAttribute('aria-label',`Foto ${n}`);$('zoom').showModal()}});z.setAttribute('aria-label',`Ampliar foto ${n}`);
   z.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>';
   const c=el('div',{className:'f'},el('button',{type:'button',onclick(){if(!nome){$('nomes').scrollIntoView({block:'start'});$('nomes').querySelector('button,select').focus();return}const meu=S.meus?.[n]&&(g.lab||g.s.length!==2);aplica([n],v=>nome===J?(g.s.every(x=>v.includes(x))?[]:poe(v,J)):v.includes(nome)&&(v.length<2||meu)?v.filter(x=>x!==nome):poe(meu?v:[],nome))}},im),el('i',{textContent:h?`${n} · ${h}`:n}),el('b'),z);
-  cel[n]=c;return c}));g.f.forEach(([n])=>pinta(n));nomes();placar();$('prox').disabled=i===D.g.length-1;if(rola)scrollTo(0,0)}
+  cel[n]=c;return c}));g.f.forEach(([n])=>pinta(n));nomes();placar();if(rola)scrollTo(0,0)}
 let espera,indo=false;
 const corpo=()=>JSON.stringify({quem:S.quem.trim(),r:S.r,meus:Object.keys(S.meus||{})}),diz=x=>$('salvo').textContent=x;
 async function envia(){clearTimeout(espera);if(indo){espera=setTimeout(envia,1500);return}const c=corpo();if(c===S.env)return diz('Salvo');
@@ -91,7 +92,7 @@ $('resto').onclick=()=>aplica(D.g[S.g].f.map(x=>x[0]).filter(n=>!r(n).length),()
 $('troca').onclick=()=>{const [a,b]=D.g[S.g].s;aplica(D.g[S.g].f.map(x=>x[0]),v=>v.map(x=>x===a?b:x===b?a:x).sort())};
 $('volta').onclick=()=>{const a=hist.pop();a?.forEach(([n,v])=>{if(v.length)S.r[n]=v;else delete S.r[n];pinta(n)});agenda();placar()};
 $('outro').onsubmit=e=>{e.preventDefault();const x=$('novo').value.replace(/[:\n]/g,' ').trim();if(!x)return;const igual=[...D.nomes,...S.novos].find(y=>y.toLowerCase()===x.toLowerCase());nome=igual||x;if(!igual)S.novos.push(x);$('novo').value='';$('outro').hidden=true;guarda();nomes();placar()};
-$('prox').onclick=()=>abre(S.g+1,true);
+$('prox').onclick=()=>abre(S.g<D.g.length-1?S.g+1:falta(),true);
 $('quem').oninput=e=>{S.quem=e.target.value;agenda()};$('fz').onclick=()=>$('zoom').close();
 addEventListener('visibilitychange',()=>{if(document.hidden&&corpo()!==S.env&&Object.keys(S.r).length)envia()});addEventListener('online',()=>{if(corpo()!==S.env)envia()});
 const inicia=d=>{let g=d?.r?d:null;if(!g)try{g=JSON.parse(localStorage.getItem(K))}catch{}if(g?.r)S={...S,...g};S.id??=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');$('quem').value=S.quem;if(!S.pre){S.meus=Object.fromEntries(Object.keys(S.r).map(n=>[n,1]));S.r={...D.pre,...S.r};S.pre=1;guarda()}S.meus??={};for(const n in D.pre)if(!S.r[n]&&!S.meus[n])S.r[n]=D.pre[n];for(const n in S.r)S.r[n]=S.r[n].map(x=>x==='Paula'?'Paula Brito':x);envia();abre(Math.min(S.g|0,D.g.length-1))};
