@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Quem aparece nos eventos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0D1117);--ink:light-dark(#0E0F12,#F4F5F7);--sub:light-dark(#525862,#B4BAC4);--linha:light-dark(#CBD5E1,#38404C);--campo:light-dark(#F4F5F7,#1A202A);--azul:light-dark(#2456A3,#8DB4F2);--noazul:light-dark(#fff,#0D1117)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+main,.topo{max-width:1200px;margin:auto;padding:16px}
+h1,h2{font:600 28px/1.1 Outfit,Inter,sans-serif;margin:0 0 8px}h2{font-size:22px}
+p{margin:0 0 12px;max-width:65ch}.sub{color:var(--sub)}
+button,select,input,.bt{font:inherit;color:inherit;min-height:44px;border:1px solid var(--linha);border-radius:10px;background:var(--bg);padding:8px 14px}
+button,.bt{cursor:pointer}select,input{width:100%;font-size:16px}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.p{background:var(--azul);color:var(--noazul);border-color:var(--azul);font-weight:600}
+.bt{display:inline-flex;align-items:center;text-decoration:none}
+[hidden]{display:none!important}button:disabled{opacity:.45;cursor:default}
+label{display:block;font-weight:600;margin:0 0 4px}
+.pe{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--linha);z-index:6}
+.pe>div{max-width:1200px;margin:auto;padding:10px 16px;display:flex;gap:10px;align-items:center;justify-content:space-between}
+
+#cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(270px,100%),1fr));gap:28px 20px;align-items:start}
+.c>.capa{display:block;width:100%;height:300px;padding:0;border:0;border-radius:10px;overflow:hidden;background:#1A202A}
+.capa img{width:100%;height:100%;object-fit:contain;display:block}
+.c h3{font:600 17px/1.3 Inter,sans-serif;margin:10px 0 2px}.c p{margin:0 0 8px;font-size:15px}
+.chips,.op{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.chips:empty{display:none}
+.chips button{background:var(--azul);color:var(--noazul);border-color:var(--azul);font-weight:600;text-align:left}
+.op button{flex:1 1 auto;font-size:15px;padding:8px 10px}.c select{margin-bottom:8px}
+.c form{display:flex;gap:8px;margin-bottom:8px}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:16px;width:min(900px,96vw);max-height:92dvh}dialog::backdrop{background:#000b}
+#gs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,45%),1fr));gap:8px;margin:12px 0}
+#gs button{position:relative;padding:0;border:0;border-radius:8px;overflow:hidden;background:#1A202A;aspect-ratio:1}
+#gs img{width:100%;height:100%;object-fit:contain;display:block}#gs .nao img{opacity:.25}
+#gs .nao::after{content:"Tirada";position:absolute;inset:auto 0 0;background:#0E0F12e6;color:#fff;font-weight:600;padding:5px}
+.fecha{position:sticky;bottom:-16px;background:var(--bg);padding:10px 0}
+</style></head><body>
+<div class="topo"><h1>Quem aparece nos eventos</h1>
+<p>Cada quadro junta as fotos da mesma pessoa. Você diz o nome uma vez e ele vale para todas. Fica salvo sozinho.</p>
+<label for="ev">Evento</label><select id="ev"></select></div>
+<main><h2 id="titulo"></h2><div id="cs"></div></main>
+<div class="pe"><div><span><span id="conta"></span><br><span class="sub" id="salvo" role="status"></span></span><button class="p" id="prox"></button></div></div>
+<dialog id="d" aria-labelledby="dt"><h2 id="dt"></h2><p class="sub" id="dd"></p><div id="gs"></div><div class="fecha"><button class="p" id="df">Fechar</button></div></dialog>
+<script>
+(async()=>{
+const aviso=x=>{document.querySelectorAll('main,.pe,.topo label,.topo select').forEach(e=>e.hidden=true);document.querySelector('.topo p').textContent=x};
+let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch=await crypto.subtle.importKey('raw',Uint8Array.from(atob(s),c=>c.charCodeAt(0)),'AES-GCM',false,['encrypt','decrypt'])}catch{return aviso('O link está incompleto. Abra de novo pela mensagem que você recebeu, tocando no link inteiro.')}
+const abre0=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ch,b.slice(12))};
+const fl={},folha=k=>fl[k]??=abre0(`f/${k}.bin`).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete fl[k];throw e});
+try{
+const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin?v=60a16c34')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-2',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+let S={r:{},x:{},meus:{},g:0,quem:''},cel={},espera,indo;
+const evs=[...new Set(D.c.map(c=>c.e))],do_=i=>D.c.filter(c=>c.e===evs[i]),r=k=>S.r[k]||[],falta=l=>l.filter(c=>!r(c.k).length).length;
+const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}},diz=t=>$('salvo').textContent=t;
+const mostra=(im,n)=>{folha(n).then(u=>im.src=u).catch(()=>setTimeout(()=>im.isConnected&&mostra(im,n),4000));};
+const olho=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){mostra(x.target,x.target.n);olho.unobserve(x.target)}}),{rootMargin:'700px'});
+const foto=(n,alt)=>{const i=el('img',{alt});i.n=n;olho.observe(i);return i};
+const corpo=()=>JSON.stringify({leva:2,quem:S.quem,r:S.r,x:S.x,meus:Object.keys(S.meus)});
+async function envia(){clearTimeout(espera);if(!Object.keys(S.meus).length)return diz('');if(indo){espera=setTimeout(envia,1500);return}const c=corpo();if(c===S.env)return diz('Salvo');
+ indo=true;try{await self.mandaResposta(S.id,c);S.env=c;guarda();diz(corpo()===c?'Salvo':'Salvando')}catch{diz(navigator.onLine?'Guardado neste aparelho, tentando salvar':'Sem internet, tentando de novo');espera=setTimeout(envia,10000)}finally{indo=false}}
+const agenda=()=>{guarda();diz('Salvando');clearTimeout(espera);espera=setTimeout(envia,1200)};
+function poe(c,v){S.meus[c.k]=1;if(v.length)S.r[c.k]=v;else delete S.r[c.k];agenda();pinta(c);placar()}
+function escolhe(c,x){const v=r(c.k),solo=x===AL||x===NS;poe(c,solo?(v.includes(x)?[]:[x]):c.g&&S.meus[c.k]?[...v.filter(y=>y!==AL&&y!==NS&&y!==x),x]:[x])}
+function lista(c){const v=r(c.k),usados=[...new Set(Object.values(S.r).flat())].filter(x=>x!==AL&&x!==NS).sort((a,b)=>a.localeCompare(b)),og=(l,a)=>el('optgroup',{label:l},...a.filter(x=>!v.includes(x)).map(x=>el('option',{value:x,textContent:x})));
+ const s=el('select',{onchange(){if(this.value==='+'){cel[c.k].f.hidden=false;cel[c.k].f.firstChild.focus();this.value='';return}escolhe(c,this.value)}});s.setAttribute('aria-label','Nome: '+c.q);
+ s.append(el('option',{value:'',textContent:c.g&&v.length?'Adicionar outro nome':v.length?'Trocar o nome':c.g?'Escolher os nomes':'Escolher o nome',selected:true,disabled:true}),el('option',{value:'+',textContent:'Escrever um nome'}));
+ const u=usados.filter(x=>!D.socios.includes(x));s.append(og('Sócios',D.socios));if(u.length)s.append(og('Já usados',u));s.append(og('Todos',D.nomes.filter(x=>!D.socios.includes(x)&&!u.includes(x))));return s}
+function pinta(c){const e=cel[c.k],v=r(c.k),nx=(S.x[c.k]||[]).length,t=c.f.length-nx;
+ e.p.textContent=(t===1?'1 foto':t+' fotos')+(v.length&&!S.meus[c.k]?' · meu palpite':'');
+ e.chips.replaceChildren(...v.filter(x=>x!==AL&&x!==NS).map(x=>{const b=el('button',{type:'button',textContent:x+' ×',onclick(){poe(c,r(c.k).filter(y=>y!==x))}});b.setAttribute('aria-label','Tirar '+x);return b}));
+ const s=lista(c);e.s.replaceWith(s);e.s=s;
+ e.op.replaceChildren(...[AL,NS].map(x=>{const b=el('button',{type:'button',textContent:x,className:v.includes(x)?'p':'',onclick(){escolhe(c,x)}});b.setAttribute('aria-pressed',v.includes(x));return b}))}
+function placar(){const f=falta(D.c),fim=S.g===evs.length-1;$('conta').textContent=f?`${D.c.length-f} de ${D.c.length} quadros`:'Todos prontos';$('prox').disabled=fim&&!f;$('prox').textContent=!fim?'Próximo evento':f?`Ver os ${f} sem nome`:'Tudo pronto';
+ [...$('ev').options].forEach((o,i)=>{const l=do_(i),n=falta(l);o.textContent=evs[i]+(n?` (faltam ${n})`:' (pronto)')})}
+function todas(c){$('dt').textContent=c.q;$('dd').textContent='Se alguma foto não for dessa pessoa, toque nela para tirar.'.replace('dessa pessoa',c.g?'desse grupo':'dessa pessoa');
+ $('gs').replaceChildren(...c.f.map(n=>{const b=el('button',{type:'button',onclick(){const x=new Set(S.x[c.k]||[]);x.has(n)?x.delete(n):x.add(n);S.x[c.k]=[...x];if(!x.size)delete S.x[c.k];S.meus[c.k]=1;m();agenda();pinta(c)}},foto(n,'Foto '+n)),m=()=>{const t=(S.x[c.k]||[]).includes(n);b.className=t?'nao':'';b.setAttribute('aria-pressed',t)};m();return b}));$('d').showModal();$('d').scrollTop=0}
+function abre(i,rola){S.g=i;guarda();$('ev').value=i;$('titulo').textContent=evs[i];olho.disconnect();cel={};
+ $('cs').replaceChildren(...do_(i).map(c=>{const p=el('p',{className:'sub'}),chips=el('div',{className:'chips'}),s=el('select'),op=el('div',{className:'op'}),inp=el('input',{placeholder:'Nome e sobrenome',autocomplete:'off',maxLength:60});inp.setAttribute('aria-label','Escreva o nome');
+  const f=el('form',{hidden:true,onsubmit(e){e.preventDefault();const x=inp.value.replace(/[:\n]/g,' ').trim();if(!x)return;inp.value='';f.hidden=true;escolhe(c,D.nomes.find(y=>y.toLowerCase()===x.toLowerCase())||x)}},inp,el('button',{className:'p',textContent:'Usar'}));
+  const cp=el('button',{type:'button',className:'capa',onclick(){todas(c)}},foto('c'+c.k,''));cp.setAttribute('aria-label','Ver as fotos: '+c.q);
+  const vt=el('button',{type:'button',textContent:c.f.length>1?`Ver as ${c.f.length} fotos`:'Ver a foto inteira',onclick(){todas(c)},style:'width:100%;margin-bottom:8px'});
+  cel[c.k]={p,chips,s,op,f};return el('article',{className:'c'},cp,el('h3',{textContent:c.q}),p,chips,s,f,op,vt)}));do_(i).forEach(pinta);placar();if(rola)scrollTo(0,0)}
+$('ev').append(...evs.map((e,i)=>el('option',{value:i})));$('ev').onchange=e=>abre(+e.target.value);
+$('prox').onclick=()=>abre(S.g<evs.length-1?S.g+1:evs.findIndex((e,i)=>falta(do_(i))),true);$('df').onclick=()=>$('d').close();
+addEventListener('visibilitychange',()=>{if(document.hidden&&corpo()!==S.env)envia()});addEventListener('online',()=>{if(corpo()!==S.env)envia()});
+try{const g=JSON.parse(localStorage.getItem(K));if(g?.r)S={...S,...g};S.quem||=JSON.parse(localStorage.getItem('pdr-quem-1'))?.quem||''}catch{}
+S.id??=[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+for(const c of D.c)if(c.pre.length&&!S.meus[c.k])S.r[c.k]=c.pre;
+envia();abre(Math.min(S.g|0,evs.length-1));
+}catch(e){console.error(e);aviso('Não consegui abrir as fotos. Confira a internet e abra o link de novo.')}
+})();
+</script></body></html>
