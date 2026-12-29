@@ -54,12 +54,12 @@ let ch;try{const s=location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/');ch
 const abre0=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);const b=await r.arrayBuffer();return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},ch,b.slice(12))};
 const fl={},folha=k=>fl[k]??=abre0(`f/${k}.bin`).then(b=>URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))).catch(e=>{delete fl[k];throw e});
 try{
-const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
+const D=JSON.parse(new TextDecoder().decode(await abre0('dados.bin?v=2e089c03')));self.mandaResposta=async(id,c)=>{const iv=crypto.getRandomValues(new Uint8Array(12)),x=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},ch,new TextEncoder().encode(c)));let s='';for(const v of[...iv,...x])s+=String.fromCharCode(v);const r=await fetch(D.envio+id,{method:'POST',body:btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,''),keepalive:true});if(!r.ok)throw Error(r.status)};const AL='Só aluno ou convidado',NS='Não sei',K='pdr-quem-1',$=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 let S={r:{},novos:[],quem:'',g:0},nome='',hist=[],cel={};
 const total=D.g.reduce((a,g)=>a+g.f.length,0),r=n=>S.r[n]||[],feitas=g=>g.f.filter(([n])=>r(n).length).length;
 const guarda=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch{}};
 const aplica=(ns,fn)=>{const a=ns.map(n=>[n,r(n)]);ns.forEach(n=>{const v=fn(r(n));if(v.length)S.r[n]=v;else delete S.r[n]});hist.push(a);agenda();ns.forEach(pinta);placar()};
-const poe=(v,x)=>x===AL||x===NS?[x]:[...v.filter(y=>y!==AL&&y!==NS&&y!==x),x];
+const J='As duas juntas',poe=(v,x)=>x===J?[...D.g[S.g].s]:x===AL||x===NS?[x]:[...v.filter(y=>y!==AL&&y!==NS&&y!==x),x];
 const mostra=(e,n)=>{const j=(n-1)%25;e.style.backgroundImage='';e.dataset.n=n;folha(Math.ceil(n/25)).then(u=>{if(e.dataset.n==n)e.style.backgroundImage=`url(${u})`}).catch(()=>setTimeout(()=>e.isConnected&&e.dataset.n==n&&mostra(e,n),4000));e.style.backgroundPosition=`${j%5*25}% ${(j/5|0)*25}%`};
 const olho=new IntersectionObserver(a=>a.forEach(x=>{if(x.isIntersecting){mostra(x.target,x.target.n);olho.unobserve(x.target)}}),{rootMargin:'900px'});
 function pinta(n){const c=cel[n];if(!c)return;const v=r(n);c.classList.toggle('ok',!!v.length);c.querySelector('b').textContent=v.join(', ');c.firstChild.setAttribute('aria-label',`Foto ${n}. ${v.join(', ')||'Sem nome'}`)}
@@ -68,7 +68,7 @@ function placar(){const g=D.g[S.g],f=D.g.reduce((a,x)=>a+feitas(x),0),vazias=g.f
  $('todas').hidden=!vazias||!nome||g.lab||g.s.length>2||!g.s.length;$('todas').textContent=`Marcar as ${vazias} sem resposta: ${nome}`;
  $('resto').hidden=!g.lab||!vazias;$('resto').textContent=`As outras ${vazias}: ${AL.toLowerCase()}`;
  [...$('pasta').options].forEach((o,i)=>o.textContent=`${D.g[i].t} (${feitas(D.g[i])} de ${D.g[i].f.length})`)}
-function nomes(){const g=D.g[S.g],base=[...g.s,...S.novos.filter(x=>!g.s.includes(x))];if(nome&&!base.includes(nome)&&nome!==AL&&nome!==NS)base.push(nome);
+function nomes(){const g=D.g[S.g],base=[...g.s,...(g.s.length===2&&!g.lab?[J]:[]),...S.novos.filter(x=>!g.s.includes(x))];if(nome&&!base.includes(nome)&&nome!==AL&&nome!==NS)base.push(nome);
  const b=x=>{const e=el('button',{type:'button',textContent:x,onclick(){nome=x;nomes();placar()}});e.setAttribute('aria-pressed',nome===x);return e};
  const s=el('select',{id:'lista',onchange(){if(this.value==='+'){$('outro').hidden=false;$('novo').focus();return}nome=this.value;nomes();placar()}});s.setAttribute('aria-label','Outro nome');
  s.append(el('option',{value:'',textContent:'Outro nome',selected:true,disabled:true}),el('option',{value:'+',textContent:'Escrever um nome'}),...D.nomes.filter(x=>!base.includes(x)).map(x=>el('option',{value:x,textContent:x})));
@@ -78,12 +78,12 @@ function abre(i,rola){S.g=i;const g=D.g[i];hist=[];nome=g.s.length===1||(g.s.len
  cel={};olho.disconnect();$('fotos').replaceChildren(...g.f.map(([n,h])=>{const im=el('span',{className:'im'});im.n=n;olho.observe(im);
   const z=el('button',{className:'z',type:'button',onclick(){const m=$('zoom').querySelector('.im');mostra(m,n);m.setAttribute('aria-label',`Foto ${n}`);$('zoom').showModal()}});z.setAttribute('aria-label',`Ampliar foto ${n}`);
   z.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 6 6"/></svg>';
-  const c=el('div',{className:'f'},el('button',{type:'button',onclick(){if(!nome){$('nomes').scrollIntoView({block:'start'});$('nomes').querySelector('button,select').focus();return}aplica([n],v=>v.includes(nome)?v.filter(x=>x!==nome):poe(v,nome))}},im),el('i',{textContent:h?`${n} · ${h}`:n}),el('b'),z);
+  const c=el('div',{className:'f'},el('button',{type:'button',onclick(){if(!nome){$('nomes').scrollIntoView({block:'start'});$('nomes').querySelector('button,select').focus();return}aplica([n],v=>nome===J?(g.s.every(x=>v.includes(x))?[]:poe(v,J)):v.includes(nome)?v.filter(x=>x!==nome):poe(v,nome))}},im),el('i',{textContent:h?`${n} · ${h}`:n}),el('b'),z);
   cel[n]=c;return c}));g.f.forEach(([n])=>pinta(n));nomes();placar();$('prox').disabled=i===D.g.length-1;if(rola)scrollTo(0,0)}
 let espera,indo=false;
 const corpo=()=>JSON.stringify({quem:S.quem.trim(),r:S.r}),diz=x=>$('salvo').textContent=x;
 async function envia(){clearTimeout(espera);if(indo){espera=setTimeout(envia,1500);return}const c=corpo();if(c===S.env)return diz('Salvo');
- indo=true;try{await self.mandaResposta(S.id,c);S.env=c;guarda();diz(corpo()===c?'Salvo':'Salvando')}catch{diz('Sem internet, tentando de novo');espera=setTimeout(envia,10000)}finally{indo=false}}
+ indo=true;try{await self.mandaResposta(S.id,c);S.env=c;guarda();diz(corpo()===c?'Salvo':'Salvando')}catch{diz(navigator.onLine?'Guardado neste aparelho, tentando salvar':'Sem internet, tentando de novo');espera=setTimeout(envia,10000)}finally{indo=false}}
 const agenda=()=>{guarda();diz('Salvando');clearTimeout(espera);espera=setTimeout(envia,1500)};
 $('pasta').append(...D.g.map((g,i)=>el('option',{value:i})));$('pasta').onchange=e=>abre(+e.target.value);
 $('todas').onclick=()=>aplica(D.g[S.g].f.map(x=>x[0]).filter(n=>!r(n).length),v=>poe(v,nome));
